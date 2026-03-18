@@ -1,75 +1,75 @@
-package handlers
+package auth
 
 import (
-	"database/sql"
-	"fmt"
-	"html/template"
+	"crypto/rand"
+	"encoding/hex"
+	"forum/internal/db"
+	"forum/internal/models"
 	"net/http"
-
-	"forum/database"
-
-	"golang.org/x/crypto/bcrypt"
+	"time"
 )
 
-func Register(w http.ResponseWriter, r *http.Request) {
+const sessionCookieName = "forum_session"
+const sessionDuration = 24 * time.Hour
 
-	if r.Method == "GET" {
-		tmpl, _ := template.ParseFiles("templates/register.html")
-		tmpl.Execute(w, nil)
-		return
+func GenerateSessionID() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
 	}
-
-	email := r.FormValue("email")
-	username := r.FormValue("username")
-	password := r.FormValue("password")
-
-	if email == "" || username == "" || password == "" {
-		http.Error(w, "Missing fields", http.StatusBadRequest)
-		return
-	}
-
-	hashedPassword, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-
-	query := `INSERT INTO users(email, username, password) VALUES(?,?,?)`
-
-	_, err := database.DB.Exec(query, email, username, hashedPassword)
-
-	if err != nil {
-		http.Error(w, "User already exists", http.StatusBadRequest)
-		return
-	}
-
-	fmt.Fprintln(w, "User registered successfully")
+	return hex.EncodeToString(b), nil
 }
 
-func Login(w http.ResponseWriter, r *http.Request) {
-
-	if r.Method == "GET" {
-		tmpl, _ := template.ParseFiles("templates/login.html")
-		tmpl.Execute(w, nil)
-		return
-	}
-
-	email := r.FormValue("email")
-	password := r.FormValue("password")
-
-	var storedPassword string
-
-	query := `SELECT password FROM users WHERE email=?`
-
-	err := database.DB.QueryRow(query, email).Scan(&storedPassword)
-
-	if err == sql.ErrNoRows {
-		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
-		return
-	}
-
-	err = bcrypt.CompareHashAndPassword([]byte(storedPassword), []byte(password))
-
+func CreateSession(w http.ResponseWriter, userID int) error {
+	sessionID, err := GenerateSessionID()
 	if err != nil {
-		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
-		return
+		return err
 	}
 
-	fmt.Fprintln(w, "Login successful")
+	expiresAt := time.Now().Add(sessionDuration)
+	if err := db.CreateSession(sessionID, userID, expiresAt); err != nil {
+		return err
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionCookieName,
+		Value:    sessionID,
+		Expires:  expiresAt,
+		HttpOnly: true,
+		Path:     "/",
+	})
+	return nil
+}
+
+func GetCurrentUser(r *http.Request) (*models.User, error) {
+	cookie, err := r.Cookie(sessionCookieName)
+	if err != nil {
+		return nil, nil
+	}
+
+	session, err := db.GetSession(cookie.Value)
+	if err != nil {
+		return nil, nil
+	}
+
+	if time.Now().After(session.ExpiresAt) {
+		db.DeleteSession(session.ID)
+		return nil, nil
+	}
+
+	return db.GetUserByID(session.UserID)
+}
+
+func Logout(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie(sessionCookieName)
+	if err == nil {
+		db.DeleteSession(cookie.Value)
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:    sessionCookieName,
+		Value:   "",
+		Expires: time.Unix(0, 0),
+		Path:    "/",
+	})
 }
