@@ -1,0 +1,33 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reboot Forum</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <a href="/">Reboot Forum</a>
+        </div>
+        <nav>
+            {{if .User}}
+                <span>Welcome, {{.User.Username}}!</span>
+                <a href="/post/create">Create Post</a>
+                <a href="/logout">Logout</a>
+            {{else}}
+                <a href="/login">Login</a>
+                <a href="/register">Register</a>
+            {{end}}
+        </nav>
+    </header>
+
+    <main>
+        {{template "content" .}}
+    </main>
+
+</body>
+</html>
+{{end}}

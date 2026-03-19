@@ -1,0 +1,83 @@
+{{template "base" .}}
+{{define "content"}}
+<div class="forum-container" style="flex-direction: column; max-width: 800px; margin: auto;">
+    
+    <article class="post-card" style="width: 100%;">
+        <h2 style="margin-top: 0; color: #2c3e50;">{{.Post.Title}}</h2>
+        
+        <div class="post-meta">
+            <span>👤 {{.Post.Username}}</span> | 
+            <span>📅 {{.Post.CreatedAt.Format "Jan 02, 2006 at 15:04"}}</span>
+        </div>
+        
+        <div class="post-categories" style="margin-bottom: 15px;">
+            {{range .Post.Categories}}
+                <span class="badge">{{.Name}}</span>
+            {{end}}
+        </div>
+        
+        <div style="font-size: 1.1em; line-height: 1.6; margin-bottom: 20px;">
+            {{.Post.Content}}
+        </div>
+        
+        <div class="post-footer">
+            <div class="votes">
+                <form action="/vote/post" method="POST" style="display:inline;">
+                    <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                    <input type="hidden" name="vote" value="1">
+                    <input type="hidden" name="redirect" value="/post/{{.Post.ID}}">
+                    <button type="submit" class="btn-vote {{if eq .Post.UserVote 1}}upvoted{{end}}">👍 {{.Post.Likes}}</button>
+                </form>
+                <form action="/vote/post" method="POST" style="display:inline;">
+                    <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                    <input type="hidden" name="vote" value="-1">
+                    <input type="hidden" name="redirect" value="/post/{{.Post.ID}}">
+                    <button type="submit" class="btn-vote {{if eq .Post.UserVote -1}}downvoted{{end}}">👎 {{.Post.Dislikes}}</button>
+                </form>
+            </div>
+        </div>
+    </article>
+
+    <div style="margin-top: 30px;">
+        <h3>Comments ({{len .Comments}})</h3>
+        
+        {{if .User}}
+        <form action="/comment/create" method="POST" style="margin-bottom: 30px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <input type="hidden" name="post_id" value="{{.Post.ID}}">
+            <div class="form-group">
+                <textarea name="content" required rows="3" placeholder="Add a comment..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical;"></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: auto; padding: 10px 20px;">Post Comment</button>
+        </form>
+        {{else}}
+        <div style="background: #e8f4f8; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 30px;">
+            <p>You must be <a href="/login">logged in</a> to leave a comment.</p>
+        </div>
+        {{end}}
+
+        {{range .Comments}}
+        <div style="background: white; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 15px;">
+            <div class="post-meta" style="margin-bottom: 8px;">
+                <strong>👤 {{.Username}}</strong> • {{.CreatedAt.Format "Jan 02, 15:04"}}
+            </div>
+            <p style="margin: 0 0 15px 0;">{{.Content}}</p>
+            
+            <div class="votes">
+                <form action="/vote/comment" method="POST" style="display:inline;">
+                    <input type="hidden" name="comment_id" value="{{.ID}}">
+                    <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                    <input type="hidden" name="vote" value="1">
+                    <button type="submit" class="btn-vote {{if eq .UserVote 1}}upvoted{{end}}" style="font-size: 0.85em; padding: 3px 8px;">👍 {{.Likes}}</button>
+                </form>
+                <form action="/vote/comment" method="POST" style="display:inline;">
+                    <input type="hidden" name="comment_id" value="{{.ID}}">
+                    <input type="hidden" name="post_id" value="{{$.Post.ID}}">
+                    <input type="hidden" name="vote" value="-1">
+                    <button type="submit" class="btn-vote {{if eq .UserVote -1}}downvoted{{end}}" style="font-size: 0.85em; padding: 3px 8px;">👎 {{.Dislikes}}</button>
+                </form>
+            </div>
+        </div>
+        {{end}}
+    </div>
+</div>
+{{end}}

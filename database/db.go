@@ -3,7 +3,7 @@ package db
 import (
 	"database/sql"
 	"fmt"
-	"forum/internal/models"
+	"forum/models"
 	"log"
 	"time"
 
@@ -163,13 +163,17 @@ func DeleteSession(id string) error {
 	return err
 }
 
+func DeleteUserSessions(userID int) error {
+	_, err := DB.Exec(`DELETE FROM sessions WHERE user_id = ?`, userID)
+	return err
+}
+
 func DeleteExpiredSessions() {
 	_, err := DB.Exec(`DELETE FROM sessions WHERE expires_at < ?`, time.Now())
 	if err != nil {
 		log.Println("Error deleting expired sessions:", err)
 	}
 }
-
 
 func GetAllCategories() ([]models.Category, error) {
 	rows, err := DB.Query(`SELECT id, name FROM categories ORDER BY name`)
@@ -223,7 +227,7 @@ func GetPosts(userID int, filter string, categoryID int) ([]models.Post, error) 
 	case "my":
 		rows, err = DB.Query(baseQuery+` WHERE p.user_id = ? GROUP BY p.id ORDER BY p.created_at DESC`, userID)
 	case "liked":
-		rows, err = DB.Query(baseQuery+` WHERE pv.user_id = ? AND pv.vote = 1 GROUP BY p.id ORDER BY p.created_at DESC`, userID)
+		rows, err = DB.Query(baseQuery+` WHERE EXISTS (SELECT 1 FROM post_votes v WHERE v.post_id = p.id AND v.user_id = ? AND v.vote = 1) GROUP BY p.id ORDER BY p.created_at DESC`, userID)
 	case "category":
 		rows, err = DB.Query(baseQuery+`
 			JOIN post_categories pc ON p.id = pc.post_id
@@ -269,19 +273,26 @@ func GetPostByID(postID, userID int) (*models.Post, error) {
 
 func scanPosts(rows *sql.Rows, userID int) ([]models.Post, error) {
 	var posts []models.Post
+	
 	for rows.Next() {
 		var p models.Post
 		if err := rows.Scan(&p.ID, &p.UserID, &p.Username, &p.Title, &p.Content,
 			&p.CreatedAt, &p.Likes, &p.Dislikes, &p.Comments); err != nil {
 			return nil, err
 		}
-		if userID > 0 {
-			DB.QueryRow(`SELECT vote FROM post_votes WHERE user_id = ? AND post_id = ?`, userID, p.ID).Scan(&p.UserVote)
-		}
-		cats, _ := GetPostCategories(p.ID)
-		p.Categories = cats
 		posts = append(posts, p)
 	}
+	
+	rows.Close() 
+
+	for i := range posts {
+		if userID > 0 {
+			DB.QueryRow(`SELECT vote FROM post_votes WHERE user_id = ? AND post_id = ?`, userID, posts[i].ID).Scan(&posts[i].UserVote)
+		}
+		cats, _ := GetPostCategories(posts[i].ID)
+		posts[i].Categories = cats
+	}
+	
 	return posts, nil
 }
 
@@ -356,16 +367,23 @@ func GetCommentsByPost(postID, userID int) ([]models.Comment, error) {
 	defer rows.Close()
 
 	var comments []models.Comment
+	
 	for rows.Next() {
 		var c models.Comment
 		if err := rows.Scan(&c.ID, &c.PostID, &c.UserID, &c.Username, &c.Content,
 			&c.CreatedAt, &c.Likes, &c.Dislikes); err != nil {
 			return nil, err
 		}
-		if userID > 0 {
-			DB.QueryRow(`SELECT vote FROM comment_votes WHERE user_id = ? AND comment_id = ?`, userID, c.ID).Scan(&c.UserVote)
-		}
 		comments = append(comments, c)
 	}
+	
+	rows.Close() 
+
+	for i := range comments {
+		if userID > 0 {
+			DB.QueryRow(`SELECT vote FROM comment_votes WHERE user_id = ? AND comment_id = ?`, userID, comments[i].ID).Scan(&comments[i].UserVote)
+		}
+	}
+	
 	return comments, nil
 }

@@ -3,8 +3,8 @@ package auth
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"forum/internal/db"
-	"forum/internal/models"
+	db "forum/database" 
+	"forum/models"      
 	"net/http"
 	"time"
 )
@@ -21,6 +21,8 @@ func GenerateSessionID() (string, error) {
 }
 
 func CreateSession(w http.ResponseWriter, userID int) error {
+	db.DeleteUserSessions(userID)
+
 	sessionID, err := GenerateSessionID()
 	if err != nil {
 		return err

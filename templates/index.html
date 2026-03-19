@@ -1,4 +1,69 @@
-<h1>Forum</h1>
+{{template "base" .}}
+{{define "content"}}
+<div class="forum-container">
+    
+    <aside class="sidebar">
+        <h3>Filters</h3>
+        <ul class="filter-list">
+            <li><a href="/" {{if eq .Filter ""}}class="active"{{end}}>All Posts</a></li>
+            {{if .User}}
+                <li><a href="/?filter=my" {{if eq .Filter "my"}}class="active"{{end}}>My Posts</a></li>
+                <li><a href="/?filter=liked" {{if eq .Filter "liked"}}class="active"{{end}}>Liked Posts</a></li>
+            {{end}}
+        </ul>
 
-<a href="/login">Login</a>
-<a href="/register">Register</a>
+        <h3>Categories</h3>
+        <ul class="filter-list">
+            {{range .Categories}}
+                <li><a href="/?filter=category&category={{.ID}}" {{if eq $.Filter "category"}}class="active"{{end}}>{{.Name}}</a></li>
+            {{end}}
+        </ul>
+    </aside>
+
+    <section class="posts-feed">
+        <h2>Forum Posts</h2>
+        
+        {{if not .Posts}}
+            <p class="no-posts">No posts found in this section yet.</p>
+        {{else}}
+            {{range .Posts}}
+            <article class="post-card">
+                <h3><a href="/post/{{.ID}}">{{.Title}}</a></h3>
+                
+                <div class="post-meta">
+                    <span>👤 {{.Username}}</span> | 
+                    <span>📅 {{.CreatedAt.Format "Jan 02, 2006"}}</span>
+                </div>
+                
+                <div class="post-categories">
+                    {{range .Categories}}
+                        <span class="badge">{{.Name}}</span>
+                    {{end}}
+                </div>
+                
+                <p class="post-preview">{{.Content}}</p>
+                
+                <div class="post-footer">
+                    <div class="votes">
+                        <form action="/vote/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="post_id" value="{{.ID}}">
+                            <input type="hidden" name="vote" value="1">
+                            <input type="hidden" name="redirect" value="/?filter={{$.Filter}}">
+                            <button type="submit" class="btn-vote {{if eq .UserVote 1}}upvoted{{end}}">👍 {{.Likes}}</button>
+                        </form>
+                        <form action="/vote/post" method="POST" style="display:inline;">
+                            <input type="hidden" name="post_id" value="{{.ID}}">
+                            <input type="hidden" name="vote" value="-1">
+                            <input type="hidden" name="redirect" value="/?filter={{$.Filter}}">
+                            <button type="submit" class="btn-vote {{if eq .UserVote -1}}downvoted{{end}}">👎 {{.Dislikes}}</button>
+                        </form>
+                    </div>
+                    <a href="/post/{{.ID}}" class="comment-count">💬 {{.Comments}} Comments</a>
+                </div>
+            </article>
+            {{end}}
+        {{end}}
+    </section>
+
+</div>
+{{end}}

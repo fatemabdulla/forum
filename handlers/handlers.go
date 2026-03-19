@@ -1,9 +1,9 @@
 package handlers
 
 import (
-	"forum/internal/auth"
-	"forum/internal/db"
-	"forum/internal/models"
+	"forum/auth"        
+	db "forum/database" 
+	"forum/models"      
 	"html/template"
 	"log"
 	"net/http"
@@ -20,10 +20,22 @@ func Init(tmpl *template.Template) {
 }
 
 func renderTemplate(w http.ResponseWriter, name string, data interface{}, status int) {
-	w.WriteHeader(status)
-	if err := templates.ExecuteTemplate(w, name, data); err != nil {
-		log.Printf("template error (%s): %v", name, err)
+	funcs := template.FuncMap{
+		"add": func(a, b int) int { return a + b },
+	}
+
+	tmpl := template.New("").Funcs(funcs)
+	tmpl, err := tmpl.ParseFiles("./templates/base.html", "./templates/"+name)
+	
+	if err != nil {
+		log.Printf("Template parsing error (%s): %v", name, err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(status)
+	if err := tmpl.ExecuteTemplate(w, name, data); err != nil {
+		log.Printf("Template execution error (%s): %v", name, err)
 	}
 }
 
@@ -94,6 +106,15 @@ func RegisterPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len(username) < 3 || len(username) > 20 {
+		renderTemplate(w, "register.html", models.PageData{Error: "Username must be between 3 and 20 characters"}, http.StatusBadRequest)
+		return
+	}
+	if len(password) < 8 {
+		renderTemplate(w, "register.html", models.PageData{Error: "Password must be at least 8 characters"}, http.StatusBadRequest)
+		return
+	}
+
 	if db.EmailExists(email) {
 		renderTemplate(w, "register.html", models.PageData{Error: "Email already taken"}, http.StatusBadRequest)
 		return
@@ -155,7 +176,7 @@ func LoginPost(w http.ResponseWriter, r *http.Request) {
 }
 
 func Logout(w http.ResponseWriter, r *http.Request) {
-	auth.Logout(w, r)
+	auth.Logout(w, r) 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
@@ -222,9 +243,14 @@ func CreatePostPost(w http.ResponseWriter, r *http.Request) {
 	content := strings.TrimSpace(r.FormValue("content"))
 	catStrs := r.Form["categories"]
 
-	if title == "" || content == "" {
+	if len(title) < 3 || len(title) > 100 {
 		cats, _ := db.GetAllCategories()
-		renderTemplate(w, "create_post.html", models.PageData{User: user, Error: "Title and content are required", Categories: cats}, http.StatusBadRequest)
+		renderTemplate(w, "create_post.html", models.PageData{User: user, Error: "Title must be between 3 and 100 characters", Categories: cats}, http.StatusBadRequest)
+		return
+	}
+	if len(content) < 10 {
+		cats, _ := db.GetAllCategories()
+		renderTemplate(w, "create_post.html", models.PageData{User: user, Error: "Content must be at least 10 characters", Categories: cats}, http.StatusBadRequest)
 		return
 	}
 
@@ -277,8 +303,12 @@ func CreateComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if content == "" {
+	if len(content) == 0 {
 		http.Redirect(w, r, "/post/"+postIDStr+"?error=empty", http.StatusSeeOther)
+		return
+	}
+	if len(content) > 500 {
+		renderError(w, user, "Comment is too long (max 500 characters)", http.StatusBadRequest)
 		return
 	}
 

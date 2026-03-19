@@ -1,0 +1,74 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f7f6;
+    color: #333;
+}
+
+header {
+    background-color: #2c3e50;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header a { color: white; text-decoration: none; margin-left: 15px; font-weight: bold; }
+header a:hover { color: #3498db; }
+.logo a { font-size: 24px; color: #3498db; }
+
+.forum-container {
+    display: flex;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+    gap: 30px;
+}
+
+.sidebar {
+    width: 250px;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+.filter-list { list-style: none; padding: 0; }
+.filter-list li { margin-bottom: 10px; }
+.filter-list a { text-decoration: none; color: #555; display: block; padding: 5px; }
+.filter-list a:hover, .filter-list a.active { color: #3498db; font-weight: bold; }
+
+.posts-feed { flex: 1; }
+.post-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+.post-card h3 { margin-top: 0; }
+.post-card h3 a { text-decoration: none; color: #2c3e50; }
+.post-meta { font-size: 0.85em; color: #7f8c8d; margin-bottom: 10px; }
+.badge { background: #e8f4f8; color: #2980b9; padding: 3px 8px; border-radius: 12px; font-size: 0.8em; margin-right: 5px; }
+.post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+
+.btn-vote { background: none; border: 1px solid #ddd; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.btn-vote:hover { background: #f0f0f0; }
+.upvoted { background-color: #d4edda; border-color: #c3e6cb; }
+.downvoted { background-color: #f8d7da; border-color: #f5c6cb; }
+.comment-count { text-decoration: none; color: #555; font-size: 0.9em; }
+
+.auth-container { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
+.auth-box { background: white; padding: 30px 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+.auth-box h2 { text-align: center; color: #2c3e50; margin-top: 0; margin-bottom: 20px; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+.form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+.form-group input:focus { border-color: #3498db; outline: none; }
+.btn-primary { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+.btn-primary:hover { background-color: #2980b9; }
+.error-msg { background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px; text-align: center; font-size: 0.9em; }
+.auth-link { text-align: center; margin-top: 15px; font-size: 0.9em; }
+.auth-link a { color: #3498db; text-decoration: none; }
+.auth-link a:hover { text-decoration: underline; }

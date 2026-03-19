@@ -1,8 +1,8 @@
 package main
 
 import (
-	"forum/internal/db"
-	"forum/internal/handlers"
+	db "forum/database" 
+	"forum/handlers"    
 	"html/template"
 	"log"
 	"net/http"
