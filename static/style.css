@@ -1,74 +1,269 @@
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f4f7f6;
-    color: #333;
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg-base: #0b0f19;
+    --bg-surface: #141b2d;
+    --bg-element: #1f2943;
+    --accent-primary: #6366f1; /* Indigo */
+    --accent-secondary: #ec4899; /* Pink */
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-bright: rgba(99, 102, 241, 0.4);
+    
+    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.2);
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* 🌌 Ultra-Modern Frosted Header */
 header {
-    background-color: #2c3e50;
-    color: white;
-    padding: 15px 30px;
+    background: rgba(11, 15, 25, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 1.2rem 5%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
-header a { color: white; text-decoration: none; margin-left: 15px; font-weight: bold; }
-header a:hover { color: #3498db; }
-.logo a { font-size: 24px; color: #3498db; }
 
+.logo a {
+    font-size: 1.6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+    letter-spacing: -1px;
+}
+
+nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-left: 1.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: var(--transition);
+    position: relative;
+}
+
+nav a:hover {
+    color: var(--text-primary);
+}
+
+nav a::after {
+    content: '';
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    bottom: -5px;
+    left: 0;
+    background: var(--accent-primary);
+    transition: var(--transition);
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+/* 📐 Dashboard Layout */
 .forum-container {
-    display: flex;
-    max-width: 1200px;
-    margin: 20px auto;
-    padding: 0 20px;
-    gap: 30px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    max-width: 1300px;
+    margin: 2rem auto;
+    gap: 2.5rem;
+    padding: 0 1.5rem;
 }
 
+/* 🛰️ Neumorphic Sidebar */
 .sidebar {
-    width: 250px;
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background: var(--bg-surface);
+    padding: 1.8rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
     height: fit-content;
+    position: sticky;
+    top: 6rem;
 }
-.filter-list { list-style: none; padding: 0; }
-.filter-list li { margin-bottom: 10px; }
-.filter-list a { text-decoration: none; color: #555; display: block; padding: 5px; }
-.filter-list a:hover, .filter-list a.active { color: #3498db; font-weight: bold; }
 
-.posts-feed { flex: 1; }
+.sidebar h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 1.2rem;
+    font-weight: 700;
+}
+
+.filter-list a {
+    color: var(--text-muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 0.4rem;
+    transition: var(--transition);
+    font-weight: 500;
+}
+
+.filter-list a:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+    transform: translateX(6px);
+}
+
+.filter-list a.active {
+    background: linear-gradient(135deg, var(--accent-primary), rgba(99, 102, 241, 0.5));
+    color: white;
+    box-shadow: var(--shadow-glow);
+}
+
+/* 💎 Super Dynamic Cards */
 .post-card {
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    margin-bottom: 20px;
+    background: var(--bg-surface);
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 1.5rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
 }
-.post-card h3 { margin-top: 0; }
-.post-card h3 a { text-decoration: none; color: #2c3e50; }
-.post-meta { font-size: 0.85em; color: #7f8c8d; margin-bottom: 10px; }
-.badge { background: #e8f4f8; color: #2980b9; padding: 3px 8px; border-radius: 12px; font-size: 0.8em; margin-right: 5px; }
-.post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
 
-.btn-vote { background: none; border: 1px solid #ddd; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
-.btn-vote:hover { background: #f0f0f0; }
-.upvoted { background-color: #d4edda; border-color: #c3e6cb; }
-.downvoted { background-color: #f8d7da; border-color: #f5c6cb; }
-.comment-count { text-decoration: none; color: #555; font-size: 0.9em; }
+.post-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 4px; height: 100%;
+    background: linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary));
+    opacity: 0;
+    transition: var(--transition);
+}
 
-.auth-container { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
-.auth-box { background: white; padding: 30px 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-.auth-box h2 { text-align: center; color: #2c3e50; margin-top: 0; margin-bottom: 20px; }
-.form-group { margin-bottom: 15px; }
-.form-group label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
-.form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
-.form-group input:focus { border-color: #3498db; outline: none; }
-.btn-primary { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; transition: background 0.3s; }
-.btn-primary:hover { background-color: #2980b9; }
-.error-msg { background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 4px; margin-bottom: 15px; text-align: center; font-size: 0.9em; }
-.auth-link { text-align: center; margin-top: 15px; font-size: 0.9em; }
-.auth-link a { color: #3498db; text-decoration: none; }
-.auth-link a:hover { text-decoration: underline; }
+.post-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-bright);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.post-card:hover::before {
+    opacity: 1;
+}
+
+.post-card h3 a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 1.35rem;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.post-card h3 a:hover {
+    color: var(--accent-primary);
+}
+
+.badge {
+    background: rgba(236, 72, 153, 0.1);
+    color: var(--accent-secondary);
+    border: 1px solid rgba(236, 72, 153, 0.2);
+    padding: 0.3rem 0.8rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+
+/* 🚀 Interactive Category Chips Fix (Form) */
+.category-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.category-chip {
+    position: relative;
+}
+
+.category-chip input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0; width: 0;
+}
+
+.category-chip label {
+    display: block;
+    padding: 0.6rem 1.2rem;
+    background: var(--bg-element);
+    border: 1px solid var(--border-subtle);
+    border-radius: 30px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.category-chip label:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    border-color: var(--accent-primary);
+}
+
+/* 🟢 Active checked state for modern chips */
+.category-chip input[type="checkbox"]:checked + label {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+    border-color: transparent;
+    box-shadow: var(--shadow-glow);
+}
+
+/* 🎹 Inputs & Interactions */
+textarea, input[type="text"], input[type="email"], input[type="password"] {
+    background: var(--bg-base) !important;
+    border: 1px solid var(--border-subtle) !important;
+    color: white !important;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+textarea:focus, input:focus {
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    outline: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    color: white;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: none;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(236, 72, 153, 0.3);
+    filter: brightness(1.1);
+}
