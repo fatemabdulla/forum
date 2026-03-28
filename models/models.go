@@ -55,4 +55,5 @@ type PageData struct {
 	Categories []Category
 	Error      string
 	Filter     string
+	CurrentCategoryID int
 }

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-
+     "regexp"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -53,8 +53,8 @@ func Index(w http.ResponseWriter, r *http.Request) {
 
 	user, _ := auth.GetCurrentUser(r)
 	filter := r.URL.Query().Get("filter")
-	catStr := r.URL.Query().Get("category")
-	catID, _ := strconv.Atoi(catStr)
+categoryIDStr := r.URL.Query().Get("category")
+    categoryID, _ := strconv.Atoi(categoryIDStr)
 
 	userID := 0
 	if user != nil {
@@ -66,7 +66,7 @@ func Index(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := db.GetPosts(userID, filter, catID)
+	posts, err := db.GetPosts(userID, filter, categoryID)
 	if err != nil {
 		log.Println("GetPosts error:", err)
 		renderError(w, user, "Internal Server Error", http.StatusInternalServerError)
@@ -79,6 +79,7 @@ func Index(w http.ResponseWriter, r *http.Request) {
 		Posts:      posts,
 		Categories: cats,
 		Filter:     filter,
+		CurrentCategoryID: categoryID,
 	}, http.StatusOK)
 }
 
@@ -110,10 +111,12 @@ func RegisterPost(w http.ResponseWriter, r *http.Request) {
 		renderTemplate(w, "register.html", models.PageData{Error: "Username must be between 3 and 20 characters"}, http.StatusBadRequest)
 		return
 	}
-	if len(password) < 8 {
-		renderTemplate(w, "register.html", models.PageData{Error: "Password must be at least 8 characters"}, http.StatusBadRequest)
-		return
-	}
+     if !isStrongPassword(password) {
+        renderTemplate(w, "register.html", models.PageData{
+            Error: "Password must include uppercase, lowercase, numbers, and special characters.",
+        }, http.StatusBadRequest)
+        return
+    }
 
 	if db.EmailExists(email) {
 		renderTemplate(w, "register.html", models.PageData{Error: "Email already taken"}, http.StatusBadRequest)
@@ -385,4 +388,17 @@ func VoteComment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, "/post/"+postIDStr, http.StatusSeeOther)
+}
+
+func isStrongPassword(password string) bool {
+	if len(password) < 8 {
+		return false
+	}
+	var (
+		hasUpper   = regexp.MustCompile(`[A-Z]`).MatchString(password)
+		hasLower   = regexp.MustCompile(`[a-z]`).MatchString(password)
+		hasNumber  = regexp.MustCompile(`[0-9]`).MatchString(password)
+		hasSpecial = regexp.MustCompile(`[^A-Za-z0-9]`).MatchString(password)
+	)
+	return hasUpper && hasLower && hasNumber && hasSpecial
 }

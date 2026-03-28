@@ -1,32 +1,96 @@
 {{template "base" .}}
 {{define "content"}}
-<div class="auth-container">
-    <div class="auth-box">
-        <h2>Join Reboot Forum</h2>
-        
-        {{if .Error}}
-            <div class="error-msg">{{.Error}}</div>
-        {{end}}
+<div class="auth-wrapper">
+  <div class="auth-box">
+    <div class="auth-eyebrow">Join the community</div>
+    <h2>Create account</h2>
 
-        <form method="POST" action="/register">
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" required placeholder="example@reboot.com">
-            </div>
+    {{if .Error}}
+      <div class="alert alert-error">⚠ {{.Error}}</div>
+    {{end}}
 
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" required minlength="3" maxlength="20" placeholder="Choose a unique username">
-            </div>
+    <form method="POST" action="/register" id="register-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required
+               placeholder="you@example.com" autocomplete="email">
+      </div>
 
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required minlength="8" placeholder="At least 8 characters">
-            </div>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required
+               minlength="3" maxlength="20"
+               placeholder="3–20 characters" autocomplete="username">
+      </div>
 
-            <button type="submit" class="btn-primary">Register</button>
-        </form>
-        <p class="auth-link">Already have an account? <a href="/login">Login here</a></p>
-    </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required
+               placeholder="Min 8 chars, mixed types" autocomplete="new-password">
+
+        <div class="pw-strength-bar">
+          <div class="pw-strength-fill" id="pw-fill"></div>
+        </div>
+
+        <div class="pw-requirements">
+          <span class="pw-req" id="req-len">8+ characters</span>
+          <span class="pw-req" id="req-upper">Uppercase letter</span>
+          <span class="pw-req" id="req-lower">Lowercase letter</span>
+          <span class="pw-req" id="req-num">Number</span>
+          <span class="pw-req" id="req-special">Special character</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submit-btn">Create Account →</button>
+    </form>
+
+    <p class="auth-link">
+      Already have an account? <a href="/login">Sign in</a>
+    </p>
+  </div>
 </div>
+
+<script>
+(function() {
+  const pw     = document.getElementById('password');
+  const fill   = document.getElementById('pw-fill');
+  const form   = document.getElementById('register-form');
+
+  const checks = {
+    len:     { el: document.getElementById('req-len'),     re: /.{8,}/ },
+    upper:   { el: document.getElementById('req-upper'),   re: /[A-Z]/ },
+    lower:   { el: document.getElementById('req-lower'),   re: /[a-z]/ },
+    num:     { el: document.getElementById('req-num'),     re: /[0-9]/ },
+    special: { el: document.getElementById('req-special'), re: /[^A-Za-z0-9]/ },
+  };
+
+  const colors = ['#f87171','#f87171','#fbbf24','#fbbf24','#34d399'];
+
+  pw.addEventListener('input', function() {
+    const val = pw.value;
+    let score = 0;
+
+    for (const key in checks) {
+      const pass = checks[key].re.test(val);
+      checks[key].el.classList.toggle('met', pass);
+      if (pass) score++;
+    }
+
+    const pct = (score / 5) * 100;
+    fill.style.width = pct + '%';
+    fill.style.background = colors[score - 1] || 'transparent';
+  });
+
+  form.addEventListener('submit', function(e) {
+    const val = pw.value;
+    const allMet = Object.values(checks).every(c => c.re.test(val));
+    if (!allMet) {
+      e.preventDefault();
+      pw.focus();
+      pw.style.borderColor = '#f87171';
+      setTimeout(() => pw.style.borderColor = '', 1200);
+    }
+  });
+})();
+</script>
 {{end}}

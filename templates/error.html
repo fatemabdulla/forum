@@ -1,18 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error - Forum</title>
-    <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
-        h1 { color: #d9534f; }
-        a { text-decoration: none; color: #0275d8; }
-    </style>
-</head>
-<body>
-    <h1>Oops! Something went wrong.</h1>
-    <p>{{ .Error }}</p>
-    <a href="/">Return to Home</a>
-</body>
-</html>
+{{template "base" .}}
+{{define "content"}}
+<div class="error-page">
+  <div class="error-inner">
+    <div class="error-code">404</div>
+    <h2>Something went wrong</h2>
+    <p>{{if .Error}}{{.Error}}{{else}}An unexpected error occurred.{{end}}</p>
+    <a href="/" class="btn-home">← Back to Forum</a>
+  </div>
+</div>
+{{end}}

@@ -1,37 +1,59 @@
 {{template "base" .}}
 {{define "content"}}
-<div class="auth-container" style="max-width: 600px; margin: auto;">
-    <div class="auth-box" style="max-width: 100%;">
-        <h2>Create a New Post</h2>
-        
-        {{if .Error}}
-            <div class="error-msg">{{.Error}}</div>
-        {{end}}
+<div class="create-post-wrap">
 
-        <form method="POST" action="/post/create">
-            <div class="form-group">
-                <label for="title">Post Title</label>
-                <input type="text" id="title" name="title" required minlength="3" maxlength="100" placeholder="What's on your mind?">
-            </div>
+  <div class="create-post-header">
+    <div class="eyebrow">New thread</div>
+    <h2>Create a Post</h2>
+  </div>
 
-            <div class="form-group">
-                <label>Categories (Select at least one)</label>
-                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 5px;">
-                    {{range .Categories}}
-                    <label style="font-weight: normal; cursor: pointer; background: #f0f0f0; padding: 5px 10px; border-radius: 4px;">
-                        <input type="checkbox" name="categories" value="{{.ID}}"> {{.Name}}
-                    </label>
-                    {{end}}
-                </div>
-            </div>
+  <div class="create-post-card">
 
-            <div class="form-group">
-                <label for="content">Content</label>
-                <textarea id="content" name="content" required minlength="10" rows="6" placeholder="Write your post here..." style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; resize: vertical;"></textarea>
-            </div>
+    {{if .Error}}
+      <div class="alert alert-error">⚠ {{.Error}}</div>
+    {{end}}
 
-            <button type="submit" class="btn-primary">Publish Post</button>
-        </form>
-    </div>
+    <form method="POST" action="/post/create">
+
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required
+               minlength="3" maxlength="100"
+               placeholder="What's this post about?">
+      </div>
+
+      <div class="form-group">
+        <label>Categories <span style="color:var(--muted);font-weight:400;text-transform:none;font-size:11px;">(select at least one)</span></label>
+        <div class="categories-grid" id="cat-grid">
+          {{range .Categories}}
+          <label class="cat-label" id="cat-{{.ID}}">
+            <input type="checkbox" name="categories" value="{{.ID}}">
+            {{.Name}}
+          </label>
+          {{end}}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="content">Content</label>
+        <textarea id="content" name="content" required minlength="10" rows="8"
+          placeholder="Share your thoughts…"
+          style="resize:vertical;"></textarea>
+      </div>
+
+      <button type="submit" class="btn-primary">Publish Post →</button>
+    </form>
+  </div>
 </div>
+
+<script>
+(function() {
+  document.querySelectorAll('.cat-label').forEach(function(label) {
+    const cb = label.querySelector('input[type="checkbox"]');
+    cb.addEventListener('change', function() {
+      label.classList.toggle('checked', cb.checked);
+    });
+  });
+})();
+</script>
 {{end}}
